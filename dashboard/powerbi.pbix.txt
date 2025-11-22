@@ -1,0 +1,112 @@
+# Power BI Dashboard Steps (Retail Sales & Customer Insights)
+
+Below is the step‑by‑step guide to create the **Power BI Dashboard** using the cleaned CSVs exported from ETL.
+
+---
+
+## 1. Load Data into Power BI
+
+1. Open **Power BI Desktop**.
+2. Click **Get Data → Text/CSV**.
+3. Load the following cleaned files:
+
+   * `clean_customers.csv`
+   * `clean_orders.csv`
+   * `clean_products.csv`
+4. Go to **Model View** and create relationships:
+
+   * Customers(CustomerID) → Orders(CustomerID)
+   * Products(ProductID) → Orders(ProductID)
+
+---
+
+## 2. Create DAX Measures
+
+Add these measures in the **Orders** table:
+
+```
+Total Sales = SUM(Orders[Sales])
+
+Total Profit = SUM(Orders[Profit])
+
+Profit Margin = DIVIDE([Total Profit], [Total Sales])
+
+Total Orders = COUNTROWS(Orders)
+```
+
+**Monthly Sales:**
+
+```
+Sales by Month = SUM(Orders[Sales])
+```
+
+---
+
+## 3. Create Dashboard Visuals
+
+### **KPI Cards**
+
+* Total Sales
+* Total Profit
+* Profit Margin
+* Total Orders
+
+### **Visual 1: Monthly Sales Trend**
+
+* Visual: Line Chart
+* Axis: OrderDate (Month)
+* Values: Total Sales
+
+### **Visual 2: Category-wise Profit**
+
+* Visual: Bar Chart
+* Axis: Category
+* Values: Total Profit
+
+### **Visual 3: Customer Lifetime Value**
+
+* Visual: Table or Bar Chart
+* Fields: Customer Name, Total Sales, Total Profit
+
+### **Visual 4: State/Region Map**
+
+* Visual: Filled Map
+* Location: State
+* Values: Total Sales
+
+### **Visual 5: Top 10 Customers by Profit**
+
+* Visual: Bar Chart
+* Values: Total Profit
+* Filters: Top N → 10
+
+---
+
+## 4. Add Filters / Slicers
+
+* Year
+* Category
+* Segment
+* State
+
+---
+
+## 5. Dashboard Layout
+
+* Keep KPIs at the top
+* Visuals in 2 rows:
+
+  * **Row 1:** Sales trend, Category profit
+  * **Row 2:** Map, Top customers
+
+---
+
+## 6. Publish the Dashboard
+
+1. Click **Publish**.
+2. Choose workspace.
+3. Share dashboard link.
+
+---
+
+This completes the dashboard creation for your Retail Sales project.

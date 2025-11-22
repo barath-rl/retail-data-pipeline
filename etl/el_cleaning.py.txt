@@ -1,0 +1,33 @@
+import pandas as pd
+import sqlalchemy
+from datetime import datetime
+
+# Load CSVs
+customers = pd.read_csv('data/customers.csv')
+orders = pd.read_csv('data/orders.csv')
+products = pd.read_csv('data/products.csv')
+
+# Clean Data
+customers.drop_duplicates(inplace=True)
+orders.drop_duplicates(inplace=True)
+products.drop_duplicates(inplace=True)
+
+orders['OrderDate'] = pd.to_datetime(orders['OrderDate'])
+
+# Create Derived Columns
+orders['ProfitMargin'] = orders['Profit'] / orders['Sales']
+orders['DiscountLevel'] = pd.cut(orders['Discount'], bins=[0,0.1,0.3,1], labels=['Low','Medium','High'])
+
+# Save Cleaned Files
+customers.to_csv('data/clean_customers.csv', index=False)
+orders.to_csv('data/clean_orders.csv', index=False)
+products.to_csv('data/clean_products.csv', index=False)
+
+# Load into SQL (MySQL Example)
+engine = sqlalchemy.create_engine("mysql+pymysql://root:password@localhost/retail_db")
+
+customers.to_sql('Customers', con=engine, if_exists='replace', index=False)
+products.to_sql('Products', con=engine, if_exists='replace', index=False)
+orders.to_sql('Orders', con=engine, if_exists='replace', index=False)
+
+print("ETL Pipeline Completed Successfully")

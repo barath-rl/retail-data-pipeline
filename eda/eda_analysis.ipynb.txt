@@ -1,0 +1,53 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Load cleaned data
+df = pd.read_csv('data/clean_orders.csv')
+
+# --- BASIC INFO ---
+print(df.info())
+print(df.describe())
+
+# --- SALES DISTRIBUTION ---
+plt.figure(figsize=(8,5))
+sns.histplot(df['Sales'], bins=50)
+plt.title('Sales Distribution')
+plt.xlabel('Sales')
+plt.ylabel('Frequency')
+plt.show()
+
+# --- PROFIT vs DISCOUNT ---
+plt.figure(figsize=(7,5))
+sns.scatterplot(x=df['Discount'], y=df['Profit'])
+plt.title('Profit vs Discount')
+plt.show()
+
+# --- MONTHLY SALES TREND ---
+df['OrderDate'] = pd.to_datetime(df['OrderDate'])
+df['Month'] = df['OrderDate'].dt.to_period('M')
+
+monthly = df.groupby('Month')['Sales'].sum().reset_index()
+
+plt.figure(figsize=(10,5))
+plt.plot(monthly['Month'].astype(str), monthly['Sales'])
+plt.xticks(rotation=45)
+plt.title('Monthly Sales Trend')
+plt.xlabel('Month')
+plt.ylabel('Sales')
+plt.show()
+
+# --- CATEGORY-WISE PROFIT ---
+products = pd.read_csv('data/clean_products.csv')
+merged = df.merge(products, on='ProductID')
+
+plt.figure(figsize=(8,5))
+sns.boxplot(data=merged, x='Category', y='Profit')
+plt.title('Profit Distribution by Category')
+plt.show()
+
+# --- OUTLIER DETECTION ---
+plt.figure(figsize=(7,5))
+sns.boxplot(df['Profit'])
+plt.title('Profit Outliers')
+plt.show()
